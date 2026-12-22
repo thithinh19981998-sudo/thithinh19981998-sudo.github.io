@@ -6,4 +6,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"sofa-ondina-cong-boucle-kem-ghe-tron-sf-00173","s":[]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"sofa","h":262208,"c":"$Q2"}]]
-0:{"b":"kwYbwXtnDwbFVVwfmMqDq","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
+0:{"b":"_w-B61rPNFB-0NYtumHug","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
