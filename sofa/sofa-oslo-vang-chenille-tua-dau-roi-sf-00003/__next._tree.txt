@@ -1,4 +1,4 @@
-:HL["/_next/static/chunks/3679v8iehfva8.css","style"]
+:HL["/_next/static/chunks/3y5fpwg0nezyo.css","style"]
 :HL["/_next/static/media/inter_latin_wght_normal-s.p.420__ss3dhcn3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/inter_vietnamese_wght_normal.p.3td0zs2zebwbd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/playfair_display_latin_wght_normal-s.p.1izqcz-wkfvza.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -6,4 +6,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"sofa-oslo-vang-chenille-tua-dau-roi-sf-00003","s":["trang"]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"sofa","h":262208,"c":"$Q2"}]]
-0:{"b":"S-EG8Rgtp2cBpJHVYBAbk","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
+0:{"b":"dTR5ydwkgrM61O5nuXrtd","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
