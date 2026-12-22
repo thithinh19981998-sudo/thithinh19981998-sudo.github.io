@@ -1,0 +1,12 @@
+:HL["/_next/static/chunks/0fapgkd4tbrrl.css","style"]
+:HL["/_next/static/media/inter_latin_wght_normal-s.p.420__ss3dhcn3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/inter_vietnamese_wght_normal.p.3td0zs2zebwbd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/playfair_display_latin_wght_normal-s.p.1izqcz-wkfvza.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/playfair_display_vietnamese_wght_normal.p.1uspqum1g73ck.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+6:[["children",{"s":"__PAGE__","h":160}]]
+5:[["children",{"s":{"n":"n","t":"d","k":"2","s":[]},"h":131168,"c":"$Q6"}]]
+4:[["children",{"s":"trang","h":262240,"c":"$Q5"}]]
+3:[["children",{"s":{"n":"value","t":"d","k":"30-50tr","s":[]},"h":393312,"c":"$Q4"}]]
+2:[["children",{"s":{"n":"slug","t":"d","k":"khoang-gia","s":["trang"]},"h":393312,"c":"$Q3"}]]
+1:[["children",{"s":"sofa","h":262208,"c":"$Q2"}]]
+0:{"b":"swy_jB3R2AJV9YG9n1eqU","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
