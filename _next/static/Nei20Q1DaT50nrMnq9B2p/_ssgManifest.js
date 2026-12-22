@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fchinh-sach\u002F[slug]","\u002Fkien-thuc\u002F[slug]","\u002Fnoi-that\u002F[slug]","\u002Fsofa\u002F[slug]","\u002Fsofa\u002F[slug]\u002F[value]","\u002Fsofa\u002F[slug]\u002F[value]\u002Ftrang\u002F[n]","\u002Fsofa\u002Ftrang\u002F[n]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()
