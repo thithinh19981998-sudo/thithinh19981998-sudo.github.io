@@ -1,4 +1,4 @@
-:HL["/_next/static/chunks/3ybh2er7svzly.css","style"]
+:HL["/_next/static/chunks/1mdg7o7p73p2y.css","style"]
 :HL["/_next/static/media/inter_latin_wght_normal-s.p.420__ss3dhcn3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/inter_vietnamese_wght_normal.p.3td0zs2zebwbd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/playfair_display_latin_wght_normal-s.p.1izqcz-wkfvza.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -6,4 +6,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"yeu-to-quyet-dinh-gia-sofa-may-do","s":[]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"kien-thuc","h":262208,"c":"$Q2"}]]
-0:{"b":"dX6_ebpqfHHeaxJ_pS7yo","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
+0:{"b":"ufTlITRUM2u5cLLwdpUD7","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
