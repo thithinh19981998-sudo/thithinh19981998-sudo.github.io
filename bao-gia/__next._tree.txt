@@ -5,4 +5,4 @@
 :HL["/_next/static/media/playfair_display_vietnamese_wght_normal.p.1uspqum1g73ck.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"bao-gia","h":64,"c":"$Q2"}]]
-0:{"b":"y69KsBb2Gl_jjU48ugz9f","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"f-rdXiuRYS-gR6lizwT98","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

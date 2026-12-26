@@ -7,4 +7,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"sofa-seta-cong-da-kem-dang-song-sf-00265","s":["trang"]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"sofa","h":262208,"c":"$Q2"}]]
-0:{"b":"y69KsBb2Gl_jjU48ugz9f","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
+0:{"b":"f-rdXiuRYS-gR6lizwT98","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
