@@ -4,6 +4,7 @@
 :HL["/_next/static/media/playfair_display_latin_wght_normal.p.1izqcz-wkfvza.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/playfair_display_vietnamese_wght_normal.p.1uspqum1g73ck.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/chunks/30vwaofhze376.css","style"]
+:HL["/_next/static/chunks/1nj45s9c-k010.css","style"]
 :HL["/img/mh/mh-phong-khach-be-2400.avif","image",{"type":"image/avif","fetchPriority":"high","imageSrcSet":"/img/mh/mh-phong-khach-be-480.avif 480w, /img/mh/mh-phong-khach-be-800.avif 800w, /img/mh/mh-phong-khach-be-1200.avif 1200w, /img/mh/mh-phong-khach-be-1600.avif 1600w, /img/mh/mh-phong-khach-be-2400.avif 2400w","imageSizes":"100vw"}]
 1:[["children",{"s":"__PAGE__","h":128}]]
-0:{"b":"U_pGeY06m1QjzzqqhbMSf","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"hgQ_WDZxLrO2BbiSd0NKZ","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
