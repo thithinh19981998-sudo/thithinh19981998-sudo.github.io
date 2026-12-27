@@ -12,3 +12,32 @@
 html{-webkit-text-size-adjust:100%}@media (prefers-reduced-motion:reduce){*,:before,:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}::placeholder{opacity:1;color:color-mix(in oklab, currentColor 50%, transparent)}
 
 @media(max-width:900px),(pointer:coarse){html[data-luvian-intro] .lu-may{height:20.6667vw;height:min(20.6667vw,40vh);width:80vw;width:min(80vw,155vh)}html[data-lu-quiet] .lu-intro *{animation:none!important}html[data-lu-quiet] .lu-vien,html[data-lu-quiet] .lu-dan,html[data-lu-quiet] .lu-loe{display:none}html[data-lu-quiet] .lu-ve{stroke-dasharray:none}}
+
+
+/* Mobile Italian Morning: keep the pen stroke, composite lettering without blur.
+   The pre-paint backdrop hands off to one opaque scene before the fade. */
+@media (max-width:900px), (pointer:coarse) {
+  html[data-luvian-intro] .lu-intro {
+    background:linear-gradient(115deg,#e2d4bd,#fbf5e8 42%,#f8efdf 63%,#e4d5bc);
+    will-change:opacity;
+  }
+  html:is([data-luvian-intro=ra],[data-luvian-intro=bo])::before { content:none }
+  html[data-luvian-intro=ra] .lu-intro { animation-timing-function:cubic-bezier(.37,0,.32,1) }
+  .lu-may { animation:none; will-change:auto }
+  .lu-vien { display:none }
+  .lu-dan { filter:none; stroke:#f4dba3 }
+  .lu-chu {
+    will-change:transform,opacity;
+    animation:lu-letter-mobile .84s cubic-bezier(.22,.61,.32,1) calc(1.12s + var(--i)*.105s) both;
+  }
+  .lu-nho { animation:lu-nho .72s ease-in-out 2.24s both }
+  .lu-ke { animation-delay:2.32s; animation-duration:.72s }
+  .lu-loe i { animation-delay:2.48s; animation-duration:.97s; animation-timing-function:ease-in-out }
+  .lu-cua { animation-timing-function:ease-out }
+  .lu-rem { will-change:transform }
+  .hero .slide:first-child .copy .w { filter:none!important }
+}
+@keyframes lu-letter-mobile {
+  from { opacity:0; transform:translate3d(0,5%,0) }
+  to { opacity:1; transform:translate3d(0,0,0) }
+}
