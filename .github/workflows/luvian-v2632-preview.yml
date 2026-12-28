@@ -1,0 +1,30 @@
+name: Verify and stage LUVIAN release
+on:
+  push:
+    branches: ['release/luvian-v2632-9012595a']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            *.txt
+            *.html
+            *.json
+            *.js
+            *.xml
+            *.css
+            *.py
+            .github/
+      - run: |
+          git ls-files | grep -E '(\.json$|\.xml$)' | head -60
+          git ls-files | grep -E 'sofa-aurora-cong-chenille-mau-kem-sf-00002.*(txt|html)$' | head -20
+          grep -rl 'SF-00002-210-VAI-CHENILLE' --include='*.js' --include='*.json' | head
+          grep -rl '17990000' --include='*.js' --include='*.json' | head
