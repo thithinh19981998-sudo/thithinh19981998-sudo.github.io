@@ -66,7 +66,7 @@ jobs:
            for(const m of raw.matchAll(/\["\$","tr","([^"]+\|(?:null|\d+)\|(?:null|\d+)\|(?:null|\d+))",\{"children":/g)){
            let k=m.index+m[0].length,key=m[1],label=key.split('|')[0]
            let block=raw.slice(k,k+1100).split('["$","tr"')[0].split('\n')[0],found=block.match(/"\$","td",null,\{"children":"([\d.]+ ₫)"/)
-           let ref=block.match(/^\["\$L\w+","\$L\w+","\$L(\w+)"\]/)
+           let ref=found?null:[...block.matchAll(/"\$L(\w+)"/g)].find(x=>raw.slice(refs[x[1]],refs[x[1]]+65).match(/^\["\$","td",null,\{"children":"[\d.]+ ₫/))
            if(ref){k=refs[ref[1]];found=raw.slice(k,k+100).match(/"\$","td",null,\{"children":"([\d.]+ ₫)"/)}
            if(!found)continue
            let group=t.vs.filter(v=>v.priceVnd!=null&&(v.size===label||!v.size&&v.version===label||label==='Bản tiêu chuẩn'&&!v.size))
