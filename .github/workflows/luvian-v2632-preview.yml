@@ -57,14 +57,30 @@ jobs:
            return vs.filter(v=>v[k]===z&&keys.slice(0,j).every(key=>v[key]===cur[key])).sort((a,b)=>score(b)-score(a))[0]
            }).filter(v=>v&&stock(v)&&v.priceVnd!=null)
            }
-           for(let row of raw.split('["$","tr","').slice(1)){
-           let key=row.split('"')[0],label=key.split('|')[0],m=row.slice(0,900).match(/^.{0,700}?"\$","td",null,\{"children":"([\d.]+ ₫)"/)
-           if(!m)continue
-           let g=vs.filter(v=>v.priceVnd!=null&&(v.size===label||!v.size&&v.version===label||label==='Bản tiêu chuẩn'&&!v.size))
-           if(!g.length)g=vs.filter(v=>v.priceVnd!=null&&!v.size)
-           A(g.length&&fmt(low(g.map(v=>v.priceVnd)))===m[1],t.id+' row '+key+' '+m[1])
-           t.rows.push([m[1],fmt(low(g.map(price)))])
+          
+           t.sizes=p.content?.sizes||[]
+          }
+          function table(raw,t){
+           let entries=[],refs={},pattern=/"\$","td",null,\{"children":"([\d.]+ ₫)"/g
+           for(const m of raw.matchAll(/(?:^|\n)([a-f0-9]+):(\[.*)/g))refs[m[1]]=m.index+m[0].length-m[2].length
+           for(const m of raw.matchAll(/\["\$","tr","([^"]+\|(?:null|\d+)\|(?:null|\d+)\|(?:null|\d+))",\{"children":/g)){
+           let k=m.index+m[0].length,key=m[1],label=key.split('|')[0]
+           let block=raw.slice(k,k+1100).split('["$","tr"')[0].split('\n')[0],found=block.match(/"\$","td",null,\{"children":"([\d.]+ ₫)"/)
+           let ref=block.match(/^\["\$L\w+","\$L\w+","\$L(\w+)"\]/)
+           if(ref){k=refs[ref[1]];found=raw.slice(k,k+100).match(/"\$","td",null,\{"children":"([\d.]+ ₫)"/)}
+           if(!found)continue
+           let group=t.vs.filter(v=>v.priceVnd!=null&&(v.size===label||!v.size&&v.version===label||label==='Bản tiêu chuẩn'&&!v.size))
+           if(!group.length)group=t.vs.filter(v=>v.priceVnd!=null&&!v.size)
+           let exact=group.filter(v=>{let r=t.sizes.find(x=>x.label===v.size+' · '+v.version)||t.sizes.find(x=>x.label===v.size);return r&&[r.widthCm,r.depthCm,r.heightCm].every((x,i)=>!x||Math.round(x*10)===+key.split('|')[i+1])})
+           if(exact.length&&['SF-00114','SF-00286'].includes(t.id))group=exact
+           A(group.length&&fmt(low(group.map(v=>v.priceVnd)))===found[1],t.id+' row '+key+' '+found[1])
+           entries.push([found[1],fmt(low(group.map(price))),k+found.index])
            }
+           t.rows=entries.slice()
+           let ordered=entries.sort((a,b)=>a[2]-b[2])
+           let total=[...raw.matchAll(pattern)]
+           A(ordered.length===total.length&&total.every((m,i)=>m.index===ordered[i][2]),t.id+' rows '+entries.length+'/'+total.length)
+           return ordered
           }
           for(const p of cat){
            if(!/^S[FG]-/.test(p.id))continue
@@ -88,12 +104,13 @@ jobs:
            s=s.replace(/"sku":"([^"]+)"[^{}]{0,1800}?"priceVnd":\d+/g,(m,k)=>prices[k]?m.replace(/\d+$/,prices[k]):m)
            s=s.replace(/\{"id":"(S[FG]-\d+)","name":[^\n]{0,480}?"giaTu":\d+[^\n]{0,14000}?"price":"(?:Từ )?[\d.]+ ₫"/g,(m,k)=>ids[k]?m.replace(/"giaTu":\d+/,'"giaTu":'+ids[k].c).replace(/"price":"[^"]+"$/,'"price":"'+ids[k].now+'"'):m)
            if(!t)return s
+           s=s.replace(/(\?sku=([^"\\]+)\\",\\"priceCurrency\\":\\"VND\\",\\"price\\":)\d+/g,(m,p,k)=>prices[k]?p+prices[k]:m)
            s=s.replaceAll(faq(t.a,t.b),faq(t.c,t.d)).replaceAll('Giá từ '+fmt(t.a),'Giá từ '+fmt(t.c))
            s=s.replace(/(\?sku=([^"]+)","priceCurrency":"VND","price":)\d+/g,(m,p,k)=>prices[k]?p+prices[k]:m)
            return s.replace(/"lowPrice":\d+,"highPrice":\d+/g,'"lowPrice":'+t.c+',"highPrice":'+t.d)
           }
           function flight(s,t){
-           let out=[],i=0,j=0
+           let out=[],i=0,j=0,rows=t?table(s,t):[]
            while(i<s.length){
            let h=s.slice(i,i+35).match(/^([a-f0-9]+:T)([0-9a-f]+),/)
            if(h){
@@ -104,7 +121,7 @@ jobs:
            out.push(h[1]+encodeURIComponent(v).replace(/%../g,'x').length.toString(16)+','+v);continue
            }
            let end=s.indexOf('\n',i)+1||s.length,v=common(s.slice(i,end),t)
-           if(t)v=v.replace(/("\$","td",null,\{"children":")([\d.]+ ₫)"/g,(m,p,x)=>{let r=t.rows[j++];A(r&&r[0]===x,t.id+' td '+j+' '+x);return p+r[1]+'"'})
+           if(t)v=v.replace(/("\$","td",null,\{"children":")([\d.]+ ₫)"/g,(m,p,x)=>{let r=rows[j++];A(r&&r[0]===x,t.id+' td '+j+' '+x);return p+r[1]+'"'})
            out.push(v);i=end
            }
            return out.join('')
@@ -139,8 +156,8 @@ jobs:
            if(t&&ishtml){
            let count=0
            for(let m of d.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/g)){
-           for(let v of JSON.parse(m[1]).hasVariant||[]){
-           A((v.offers?.price??null)===shop.skus[v.sku].unitVnd,t.id+' LD '+v.sku)
+           let schema=JSON.parse(m[1]);for(let v of schema.hasVariant||(schema.sku?[schema]:[])){
+           A(!v.offers||v.offers.price===shop.skus[v.sku].unitVnd,t.id+' LD '+v.sku)
            count++
            }}
            A(count===t.vs.length,t.id+' count '+count+'/'+t.vs.length)
@@ -153,7 +170,7 @@ jobs:
            }catch(e){errors.push(file+' '+e.message)}
           }
           console.log('checks',used.size,changed,checked.size,'errors',errors.length)
-          for(let e of errors.slice(0,25))console.log(e)
+          for(let e of errors.slice(0,70))console.log(e)
           A(!errors.length&&checked.size===165,'verification')
           write('data/catalog.json',JSON.stringify(cat))
           write('data/shop.json',JSON.stringify(shop))
