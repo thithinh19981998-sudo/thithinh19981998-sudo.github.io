@@ -3,7 +3,7 @@ on:
   push:
     branches: ['release/luvian-v2632-9012595a']
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -23,8 +23,147 @@ jobs:
             *.css
             *.py
             .github/
-      - run: |
-          git ls-files | grep -E '(\.json$|\.xml$)' | head -60
-          git ls-files | grep -E 'sofa-aurora-cong-chenille-mau-kem-sf-00002.*(txt|html)$' | head -20
-          grep -rl 'SF-00002-210-VAI-CHENILLE' --include='*.js' --include='*.json' | head
-          grep -rl '17990000' --include='*.js' --include='*.json' | head
+      - name: Apply retail changes to the latest backed up preview
+        run: |
+          cp .github/retail.json "$RUNNER_TEMP/retail.json"
+          git fetch --depth=1 --filter=blob:none origin a3d48ad4c09a327854153bb851d2c44928ae8960
+          git checkout --detach a3d48ad4c09a327854153bb851d2c44928ae8960
+          cat > "$RUNNER_TEMP/price.cjs" <<'JS'
+          const fs=require("fs"),read=p=>fs.readFileSync(p==="retail.json"?process.env.RUNNER_TEMP+"/retail.json":p,"utf8"),write=(f,d)=>fs.writeFileSync(f,d)
+          const files=require('child_process').execSync("git ls-files '*.html' '*.txt'",{encoding:'utf8',maxBuffer:5000000}).trim().split('\n').filter(f=>fs.existsSync(f))
+          const prices=JSON.parse(read('retail.json')),cat=JSON.parse(read('data/catalog.json')),shop=JSON.parse(read('data/shop.json'))
+          const A=(v,msg)=>{if(!v)throw Error(msg)},fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' ₫',money=/[\d.]+ ₫/g
+          const ids={},pages={},used=new Set,errors=[],price=v=>prices[v.sku]??v.priceVnd,low=a=>Math.min(...a),hi=a=>Math.max(...a)
+          const faq=(a,b)=>a===b?fmt(a)+'.':'Từ '+fmt(a)+' đến '+fmt(b)+', tùy kích thước, chất liệu và màu. Chọn phiên bản ở đầu trang để xem đúng giá.'
+          const product=(s,id)=>{
+           let pos=s.indexOf('"product":{"id":"'+id+'"')
+           A(pos>=0,id+' missing product')
+           let start=pos+10,n=0,q=false
+           for(let i=start;i<s.length;i++){
+           let c=s[i];if(c==='\\'&&q){i++;continue}
+           if(c==='"')q=!q
+           else if(!q){if(c==='{')n++;if(c==='}'&&--n===0)return JSON.parse(s.slice(start,i+1))}
+           }
+           throw Error('bad product '+id)
+          }
+          const stock=v=>!['tam-het','ngung-ban','chua-xac-dinh'].includes(v.policy)&&(v.stock>0||v.madeToOrder||v.policy==='nhan-dat-hang')
+          function prepare(t){
+           const raw=read(t.path+'.txt'),p=product(raw,t.id),vs=p.variants,cur=vs.find(stock)||vs[0],keys=['size','fabric','version','color','cornerSide']
+           t.vs=vs;t.cur=cur;t.opts={};t.rows=[]
+           for(const k of ['size','version']){
+           let j=keys.indexOf(k)
+           t.opts[k]=[...new Set(vs.map(v=>v[k]).filter(Boolean))].map(z=>{
+           let score=v=>keys.slice(j+1).reduce((n,key)=>n*2+Number(v[key]===cur[key]),0)*2+Number(stock(v))
+           return vs.filter(v=>v[k]===z&&keys.slice(0,j).every(key=>v[key]===cur[key])).sort((a,b)=>score(b)-score(a))[0]
+           }).filter(v=>v&&stock(v)&&v.priceVnd!=null)
+           }
+           for(let row of raw.split('["$","tr","').slice(1)){
+           let key=row.split('"')[0],label=key.split('|')[0],m=row.slice(0,900).match(/^.{0,700}?"\$","td",null,\{"children":"([\d.]+ ₫)"/)
+           if(!m)continue
+           let g=vs.filter(v=>v.priceVnd!=null&&(v.size===label||!v.size&&v.version===label||label==='Bản tiêu chuẩn'&&!v.size))
+           if(!g.length)g=vs.filter(v=>v.priceVnd!=null&&!v.size)
+           A(g.length&&fmt(low(g.map(v=>v.priceVnd)))===m[1],t.id+' row '+key+' '+m[1])
+           t.rows.push([m[1],fmt(low(g.map(price)))])
+           }
+          }
+          for(const p of cat){
+           if(!/^S[FG]-/.test(p.id))continue
+           let vs=p.variants.filter(v=>v.priceVnd!=null)
+           if(!vs.length)continue
+           let old=vs.map(v=>v.priceVnd),next=vs.map(price),a=low(old),b=hi(old),c=low(next),d=hi(next)
+           let t=ids[p.id]=pages[p.href.slice(1)]={id:p.id,path:p.href.slice(1),a,b,c,d,old:p.price,now:(c===d?'':'Từ ')+fmt(c)}
+           for(let v of vs){
+           let s=shop.skus[v.sku]
+           A(s.unitVnd===v.priceVnd&&s.listVnd===s.unitVnd&&!s.onSale,v.sku)
+           if(prices[v.sku])used.add(v.sku)
+           s.unitVnd=s.listVnd=v.priceVnd=price(v)
+           }
+           p.giaTu=c;p.price=t.now
+           let f=n=>fmt(n).replace('₫','đ')
+           shop.products[p.id].compare.gia=f(c)+(c===d?'':' – '+f(d))
+           try{prepare(t)}catch(e){errors.push(e.message)}
+          }
+          A(used.size===3747&&Object.keys(prices).length===3747,'SKU count '+used.size)
+          function common(s,t){
+           s=s.replace(/"sku":"([^"]+)"[^{}]{0,1800}?"priceVnd":\d+/g,(m,k)=>prices[k]?m.replace(/\d+$/,prices[k]):m)
+           s=s.replace(/\{"id":"(S[FG]-\d+)","name":[^\n]{0,480}?"giaTu":\d+[^\n]{0,14000}?"price":"(?:Từ )?[\d.]+ ₫"/g,(m,k)=>ids[k]?m.replace(/"giaTu":\d+/,'"giaTu":'+ids[k].c).replace(/"price":"[^"]+"$/,'"price":"'+ids[k].now+'"'):m)
+           if(!t)return s
+           s=s.replaceAll(faq(t.a,t.b),faq(t.c,t.d)).replaceAll('Giá từ '+fmt(t.a),'Giá từ '+fmt(t.c))
+           s=s.replace(/(\?sku=([^"]+)","priceCurrency":"VND","price":)\d+/g,(m,p,k)=>prices[k]?p+prices[k]:m)
+           return s.replace(/"lowPrice":\d+,"highPrice":\d+/g,'"lowPrice":'+t.c+',"highPrice":'+t.d)
+          }
+          function flight(s,t){
+           let out=[],i=0,j=0
+           while(i<s.length){
+           let h=s.slice(i,i+35).match(/^([a-f0-9]+:T)([0-9a-f]+),/)
+           if(h){
+           i+=h[0].length;let start=i,n=parseInt(h[2],16)
+           while(n>0&&i<s.length){let c=s.codePointAt(i);n-=c<128?1:c<2048?2:c<=65535?3:4;i+=c>65535?2:1}
+           A(n===0,'flight length')
+           let v=common(s.slice(start,i),t)
+           out.push(h[1]+encodeURIComponent(v).replace(/%../g,'x').length.toString(16)+','+v);continue
+           }
+           let end=s.indexOf('\n',i)+1||s.length,v=common(s.slice(i,end),t)
+           if(t)v=v.replace(/("\$","td",null,\{"children":")([\d.]+ ₫)"/g,(m,p,x)=>{let r=t.rows[j++];A(r&&r[0]===x,t.id+' td '+j+' '+x);return p+r[1]+'"'})
+           out.push(v);i=end
+           }
+           return out.join('')
+          }
+          
+          function html(s,t){
+           let re=/<script>self\.__next_f\.push\(\[1,("(?:\\.|[^"\\])*")\]\)<\/script>/g,parts=[...s.matchAll(re)].map(m=>JSON.parse(m[1]))
+           let f=parts.join(''),n=flight(f,t),first=true
+           A(parts.length||!t,'missing script')
+           if(n!==f)s=s.replace(re,()=>{if(!first)return '';first=false;return '<script>self.__next_f.push([1,'+JSON.stringify(n).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026')+'])</script>'})
+           let j=0
+           return s.split(/(<script>self\.__next_f\.push[\s\S]*?<\/script>)/).map((q,z)=>{
+           if(z%2)return q
+           let h=common(q,t)
+           h=h.replace(/<article [^>]*data-id="(S[FG]-\d+)"[\s\S]*?<\/article>/g,(m,k)=>ids[k]?m.replace(/(data-testid="card-price">)[^<]+/g,(_,p)=>p+ids[k].now):m)
+           if(!t)return h
+           h=h.replace(/(data-testid="variant-price">)[\d.]+ ₫/g,(_,p)=>p+fmt(price(t.cur)))
+           h=h.replace(/<fieldset [^>]*data-testid="options-(size|version)"[\s\S]*?<\/fieldset>/g,(m,k)=>{
+           let i=0
+           return m.replace(money,x=>{const v=t.opts[k][i++];A(v&&fmt(v.priceVnd)===x,t.id+' option '+k+i+' '+x);return fmt(price(v))})
+           })
+           h=h.replace(/<table class="pdx-t pdx-gia">[\s\S]*?<\/table>/g,m=>m.replace(money,x=>{const r=t.rows[j++];A(r&&r[0]===x,t.id+' html row '+j);return r[1]}))
+           return h
+           }).join('')
+          }
+          let changed=0,checked=new Set
+          for(const file of files){
+           let s=read(file),ishtml=file.endsWith('.html'),t=pages[file.replace(/\/__next\..*$/,'').replace(/\.(txt|html)$/,'')]
+           if(!t&&!s.includes('giaTu')&&!s.includes('priceVnd')&&!s.includes('card-price'))continue
+           try{
+           const d=ishtml?html(s,t):flight(s,t)
+           if(t&&ishtml){
+           let count=0
+           for(let m of d.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/g)){
+           for(let v of JSON.parse(m[1]).hasVariant||[]){
+           A((v.offers?.price??null)===shop.skus[v.sku].unitVnd,t.id+' LD '+v.sku)
+           count++
+           }}
+           A(count===t.vs.length,t.id+' count '+count+'/'+t.vs.length)
+           checked.add(t.id)
+           }
+           if(t&&file===t.path+'.txt'){
+           for(let v of product(d,t.id).variants)A(v.priceVnd===shop.skus[v.sku].unitVnd,v.sku)
+           }
+           if(s!==d){write(file,d);changed++}
+           }catch(e){errors.push(file+' '+e.message)}
+          }
+          console.log('checks',used.size,changed,checked.size,'errors',errors.length)
+          for(let e of errors.slice(0,25))console.log(e)
+          A(!errors.length&&checked.size===165,'verification')
+          write('data/catalog.json',JSON.stringify(cat))
+          write('data/shop.json',JSON.stringify(shop))
+          JS
+          node "$RUNNER_TEMP/price.cjs"
+      - name: Stage validated public pages on separate candidate branch
+        run: |
+          git add -u -- '*.html' '*.txt' data/shop.json data/catalog.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --shortstat
+          git commit -m "LUVIAN V2.63.2: update approved retail prices for sofa variants"
+          git push origin "HEAD:refs/heads/preview-v2632-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
