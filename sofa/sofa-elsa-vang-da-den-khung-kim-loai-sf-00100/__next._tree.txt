@@ -1,4 +1,4 @@
-:HL["/_next/static/chunks/0srrs__7_jvvl.css","style"]
+:HL["/_next/static/chunks/0votgcptadxpo.css","style"]
 :HL["/_next/static/media/inter_latin_wght_normal.p.3j9r7t8rucaq3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/inter_vietnamese_wght_normal.p.18r4kmvwtpqhx.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/playfair_display_latin_wght_normal.p.0rfpzzio51hy0.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -7,4 +7,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"sofa-elsa-vang-da-den-khung-kim-loai-sf-00100","s":["trang"]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"sofa","h":262208,"c":"$Q2"}]]
-0:{"b":"bWwbPbGxAZ1vTnHYzgxbR","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
+0:{"b":"aMZ5gPt03s8Ji5iQ3GXxD","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
