@@ -1,0 +1,121 @@
+name: v268-opening
+on:
+  push:
+    branches: [codex/build-v268-opening]
+    paths: [.github/workflows/v268-opening.yml]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 824578d8e57582a9c252b27bf2a4332dc1b40d7c
+          path: site
+      - run: |
+          npm install --ignore-scripts --no-save playwright-core@1.56.1
+          cat > run.cjs <<'JS'
+          const {chromium}=require('playwright-core'),fs=require('fs'),http=require('http'),path=require('path')
+          const server=http.createServer((req,res)=>{
+            const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
+            let f=path.resolve('site','.'+pathname)
+            if(!f.startsWith(path.resolve('site')+'/'))return res.writeHead(404).end()
+            if(fs.existsSync(f+'.html'))f+='.html'
+            if(!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end()
+            const ext=path.extname(f).slice(1)
+            res.setHeader('Content-Type',({html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',json:'application/json',avif:'image/avif',webp:'image/webp',jpg:'image/jpeg',txt:'text/plain'})[ext]||'application/octet-stream')
+            fs.createReadStream(f).pipe(res)
+          }).listen(6710,'127.0.0.1')
+          
+          function patch(fs,dir,targets,openingNote){
+          let counts=[0,0]
+          for(const f of fs.readdirSync(dir).filter(s=>s.endsWith(".js"))){
+          let s=fs.readFileSync(dir+f,'utf8'),old=s
+          if(s.includes('function f(a){return a.variants.find(e)??a.variants[0]}')){
+           s=s.replace('function f(a){return a.variants.find(e)??a.variants[0]}','function f(a){let target='+JSON.stringify(targets)+'[a.id];return target&&a.variants.find(v=>v.sku===target&&e(v))||a.variants.find(e)||a.variants[0]}')
+           counts[0]++
+          }
+          if(s.includes('"data-testid":"variant-panel"')){
+          const chair=`(0,b.jsxs)("div",{className:"gal",ref:an,children:[(0,b.jsxs)("div",{"data-testid":"chair-placeholder",style:{background:"#f5f1e8",padding:"48px 18px",textAlign:"center"},children:[(0,b.jsx)("strong",{children:"Ghế đơn Kem · đang chờ ảnh"}),(0,b.jsx)("p",{children:"Giá này tính cho một ghế đơn, không gồm sofa dài."})]}),(0,b.jsxs)("figure",{style:{margin:"18px 0"},children:[(0,b.jsx)("figcaption",{children:"Ảnh tham khảo · Sofa Xanh rêu dài 210 cm từ 9.990.000 đ"}),(0,b.jsx)("a",{className:"more",href:"?sku=SF-00105-210-NHUNG-XANH-REU",children:"Xem sofa dài 210 cm"}),(0,b.jsx)("img",{src:"/img/"+u.images[0]+"-480.webp",width:240,style:{display:"block",maxWidth:"100%",height:"auto"},alt:"Sofa Xanh rêu tham khảo, không phải ghế đơn Kem"})]})]})`
+          const put=(x,y)=>{if(!s.includes(x))throw Error('missing '+x+' '+f);s=s.replace(x,()=>y)}
+          put('ag=a=>Math.max(0,af.findIndex','salvia268=a.id==="SF-00105",chair268=salvia268&&u.color==="Kem",opening268=u.sku==="SF-00087-160-XANH-REU"?u.images.find(i=>i.endsWith("-06")):void 0,ag=a=>Math.max(0,af.findIndex')
+          put('i:ag(u.image)','i:ag(opening268??u.image)')
+          put('aj=ag(u.image!==u.images[0]?u.image:u.colorImage)','aj=ag(opening268??(u.image!==u.images[0]?u.image:u.colorImage))')
+          put('am=(0,j.V)(u,"variant"===al.kind?al.name:"")','am=('+openingNote+')(a.id,u,"variant"===al.kind?al.name:"",(0,j.V)(u,"variant"===al.kind?al.name:""))')
+          put('children:[(0,b.jsxs)("div",{className:"gal",children:[','children:[chair268?'+chair+':(0,b.jsxs)("div",{className:"gal",children:[salvia268?(0,b.jsx)("a",{href:"?sku=SF-00105-NHUNG-KEM",className:"more",children:"Xem ghế đơn Kem"}):null,')
+          put('(u.mauAnh?"chua-co"','!chair268&&(u.mauAnh?"chua-co"')
+          counts[1]++
+          }
+          if(s!==old)fs.writeFileSync(dir+f,s)
+          }
+          return counts
+          }
+          const counts=patch(fs,'site/_next/static/chunks/',{"SF-00059":"SF-00059-200-KEM","SF-00087":"SF-00087-160-XANH-REU","SF-00145":"SF-00145-VAI-CHENILLE-XANH-REU","SF-00196":"SF-00196-148-KEM"},"function note(id,v,photo,original){\n if(id===\"SF-00003\"&&v.color===\"Be\")return \"Ảnh minh họa màu Kem, chưa có ảnh Be. Vui lòng xác nhận mẫu vải trước khi đặt.\"\n if(id===\"SF-00196\"&&photo.endsWith(\"-01\")){\n  const length=v.size?.match(/dài ([\\d.,]+) cm/i)?.[1]\n  if(length)return \"Ảnh chụp bản dài 228 cm. Giá đang hiển thị cho bản dài \"+length+\" cm.\"+(v.mauAnh===\"chua-co\"?\" Ảnh minh họa màu Kem, chưa có ảnh \"+v.color+\".\":\"\")\n }\n if(id===\"SF-00059\"&&photo.endsWith(\"-12\")&&v.sku===\"SF-00059-200-KEM\")return \"Ảnh minh họa màu Kem trên sofa góc. Giá đang hiển thị cho bản văng dài 200 cm.\"\n if(id===\"SF-00087\"&&photo.endsWith(\"-06\")&&v.sku===\"SF-00087-160-XANH-REU\")return \"Ảnh minh họa màu Xanh rêu. Giá đang hiển thị cho bản văng dài 160 cm. Vui lòng xác nhận mẫu vải trước khi đặt.\"\n return original\n}");console.log('CHUNKS',counts);if(!counts[0]||!counts[1])throw Error('chunks');
+          const plan=[["SF-00059","/sofa/sofa-mira-khoi-thap-nhung-chu-l-sf-00059","SF-00059-200-DEN","SF-00059-200-KEM",12,"sofa-mira-khoi-thap-nhung-chu-l-sf-00059-12"],["SF-00087","/sofa/sofa-verde-giuong-chan-o-xanh-la-sf-00087","SF-00087-160-CAM-DAT","SF-00087-160-XANH-REU",6,"sofa-verde-giuong-chan-o-xanh-la-sf-00087-06"],["SF-00145","/sofa/sofa-don-pausa-ghe-thu-gian-nga-lung-gac-chan-sf-00145","SF-00145-VAI-CHENILLE-XAM-TRO","SF-00145-VAI-CHENILLE-XANH-REU",1,"sofa-don-pausa-ghe-thu-gian-nga-lung-gac-chan-sf-00145-01"],["SF-00196","/sofa/sofa-giuong-ospite-keo-thanh-giuong-mau-kem-sf-00196","SF-00196-148-CAM-DAT","SF-00196-148-KEM",1,"sofa-giuong-ospite-keo-thanh-giuong-mau-kem-sf-00196-01"],["SF-00105","/sofa/sofa-salvia-cong-nhung-xanh-la-sf-00105","SF-00105-NHUNG-KEM","SF-00105-210-NHUNG-XANH-REU",1,"sofa-salvia-cong-nhung-xanh-la-sf-00105-01"],["SF-00003","/sofa/sofa-oslo-vang-chenille-tua-dau-roi-sf-00003","SF-00003-110-VAI-LANH-BE","SF-00003-110-VAI-LANH-KEM-V2",1,"sofa-oslo-vang-chenille-tua-dau-roi-sf-00003-01"]]
+          async function main(){
+           const assert=require('node:assert/strict'),browser=await chromium.launch({channel:'chrome',headless:true}),errs=[]
+           const base='http://127.0.0.1:6710',all=require('./site/data/catalog.json')
+           const sizes=[390,1440]
+           for(const width of sizes){
+           let page=await browser.newPage({viewport:{width,height:850}})
+           page.on('pageerror',e=>errs.push(e.message.slice(0,120)))
+           await page.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort())
+           page.setDefaultTimeout(7500)
+           const panel=page.locator('[data-testid=variant-panel]')
+           async function open(path,sku){
+           await page.goto(base+path,{waitUntil:'domcontentloaded'})
+           await page.waitForFunction(s=>document.querySelector('[data-interactive=true][data-testid=variant-panel]')?.dataset.sku===s,sku)
+           let v=all.flatMap(c=>c.variants).find(v=>v.sku===sku)
+           let price=await page.locator('[data-testid=variant-price]').innerText()
+           assert.equal(Number(price.replace(/\D/g,'')),v.priceVnd)
+           }
+           for(let [id,path,old,chosen,idx,file] of plan){
+           let chair=id==='SF-00105',oslo=id==='SF-00003',sku=chair||oslo?old:chosen
+           console.log('CHECK',width,id,sku)
+           await open(path,sku)
+           if(chair){
+           assert.equal(await page.locator('[data-testid=chair-placeholder]').count(),1)
+           assert.equal(await page.locator('[data-testid=main-image]').count(),0)
+           assert((await panel.innerText()).includes('9.990.000'))
+           }else{
+           await page.waitForFunction(file=>{let i=document.querySelector('[data-testid=main-image] img');return i?.naturalWidth>0&&i.currentSrc.includes(file)},file)
+           let note=await panel.locator('[data-testid=photo-note]').allTextContents()
+           if(oslo)assert(note.join().includes('chưa có ảnh Be'))
+           if(id==='SF-00196')assert(note.join().includes('148 cm')&&note.join().includes('228 cm'))
+           }
+           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))
+           if(width===390){
+           const html=await panel.evaluate(el=>{
+           let p=el.cloneNode(true);p.dataset.interactive="false"
+           p.querySelectorAll('.gal-to,[data-testid="mo-anh-lon"],[data-testid="sticky-buy"]').forEach(b=>b.remove())
+           for(let i of p.querySelectorAll('input')){if(i.checked)i.setAttribute('checked','');else i.removeAttribute('checked')}
+           return p.outerHTML
+           })
+           assert(!/<script|localStorage|127\.0\.0\.1/.test(html))
+           let filename='site'+path+'.html',s=fs.readFileSync(filename,'utf8'),at=s.indexOf('<div class="pd" data-testid="variant-panel"'),end=s.indexOf('<!--/$-->',at)
+           assert(at>0&&end>at&&!s.slice(at,end).includes('<script'))
+           fs.writeFileSync(filename,s.slice(0,at)+html+s.slice(end))
+           }
+           await open(path+'?sku='+encodeURIComponent(chair||oslo?chosen:old),chair||oslo?chosen:old)
+           if(chair)assert.equal(await panel.locator('[data-testid=main-image] img').count(),1)
+           if(id==='SF-00196'){
+           await open(path+'?sku=SF-00196-168-KEM','SF-00196-168-KEM')
+           assert((await panel.locator('[data-testid=photo-note]').innerText()).includes('168 cm'))
+           }
+           }
+           await page.close()
+           }
+           console.log('ERRORS',errs.length,errs.slice(0,3));assert.equal(errs.length,0)
+           await browser.close();server.close()
+          }
+          main().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node run.cjs
+          cd site && git diff --exit-code -- data && cd ..
+          cd site
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git commit -qm "V2.68 - Đồng bộ màu mở trang cho sáu mẫu sofa"
+          git push origin HEAD:refs/heads/codex/v268-opening-preview
