@@ -1,0 +1,26 @@
+name: v266-live-check
+on:
+  push:
+    branches: [codex/v266-dimensions-4df3b389]
+    paths: [.github/workflows/v266-live-check.yml]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          import time,json
+          for i in range(10):
+              try:
+                  url='https://thithinh19981998-sudo.github.io/sofa/sofa-biscotto-vang-nhung-mui-banh-quy-sf-00171?v=a6d6771'+str(i)
+                  s=urlopen(url,timeout=12).read().decode()
+                  c=json.load(urlopen('https://thithinh19981998-sudo.github.io/data/catalog.json?v=a6d6771'+str(i),timeout=12))
+                  sofas=[p for p in c if p["id"].startswith(("SF-","SG-"))]
+                  print('LIVE',len(sofas),sofas[0]['dims'],'Dài × Rộng × Cao' in s, '2 chỗ – dài 180 cm' in s)
+                  if len(sofas)==168 and 'Dài × Rộng × Cao' in s and '2 chỗ – dài 180 cm' in s and sofas[0]['dims'].startswith('D '):break
+              except Exception as e: print(e)
+              time.sleep(12)
+          else: raise Exception("pending")
+          PY
