@@ -1,8 +1,8 @@
-:HL["/_next/static/chunks/0votgcptadxpo.css","style"]
+:HL["/_next/static/chunks/27fjpg0z45r6-.css","style"]
 :HL["/_next/static/media/inter_latin_wght_normal.p.3j9r7t8rucaq3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/inter_vietnamese_wght_normal.p.18r4kmvwtpqhx.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/playfair_display_latin_wght_normal.p.0rfpzzio51hy0.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/playfair_display_vietnamese_wght_normal.p.16mazlv-p1d16.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"chinh-sach","h":64,"c":"$Q2"}]]
-0:{"b":"aMZ5gPt03s8Ji5iQ3GXxD","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"14bvJ7ox9djsTOs9MRuSY","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
