@@ -1,0 +1,131 @@
+name: v266-dai-rong-cao
+on:
+  push:
+    branches: [codex/v266-dimensions-4df3b389]
+    paths: [.github/workflows/v266-dai-rong-cao.yml]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4df3b3891c4eca474f61cb6c24157d4cf1874101
+          path: site
+      - run: |
+          npm install --ignore-scripts --no-save playwright-core@1.56.1
+          cat > patch.cjs <<'JS'
+          (function patch(){
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert')
+          process.chdir('site')
+          const cat=JSON.parse(fs.readFileSync("data/catalog.json")).filter(c=>/^S[FG]-/.test(c.id))
+          const files=cp.execSync('git ls-files -z',{maxBuffer:20000000}).toString().split('\0').filter(x=>/\.(html|txt|js)$/.test(x)||/^data\/.*\.json$/.test(x))
+          function edit(s){
+          return s.replaceAll('>Rộng<span class="dv"', '>Dài<span class="dv"').replaceAll('>Sâu<span class="dv"', '>Rộng<span class="dv"')
+          .replaceAll('"th","Rộng",{"scope":"col","children":["Rộng"','"th","Dài",{"scope":"col","children":["Dài"')
+          .replaceAll('"th","Rộng",','"th","Dài",')
+          .replaceAll('Mỗi bề rộng có hai','Mỗi chiều dài có hai').replaceAll('Quyết định lớn nhất: sâu 75 hay 100 cm?', 'Chọn chiều rộng 75 hay 100 cm?').replaceAll('Bề rộng bắt đầu từ 120 cm','Chiều dài bắt đầu từ 120 cm').replaceAll('hai lựa chọn sâu này','hai lựa chọn chiều rộng này').replaceAll('Có 10 bề rộng, từ 120','Có 10 chiều dài, từ 120').replaceAll('bản rộng từ 100 cm tới 340 cm','bản dài từ 100 cm tới 340 cm')
+          .replace(/(Rộng|rộng)(?= \d+(?:–| hoặc | và | đến )\d+ cm)/g,m=>m==='Rộng'?'Dài':'dài')
+          .replace(/(Bề rộng|bề rộng)(?= (?:bản|từ|sofa|\d))/g,m=>m==='Bề rộng'?'Chiều dài':'chiều dài')
+          .replace(/(Chiều sâu|chiều sâu)(?= (?:được|các bản|ghế|khác nhau|sofa|\d))/g,m=>m==='Chiều sâu'?'Chiều rộng':'chiều rộng')
+          .replace(/Rộng × Sâu/g,'Dài × Rộng')
+          .replace(/R (?=\d+(?:[,.]\d+)? × S )/g,'D ').replace(/ × S (?=(?:khoảng )?\d+(?:[,.]\d+)? × C )/g,' × R ')
+          .replace(/(?<!phòng )(?<!cửa )(?<!giường )(?<!lối đi )(?<!chiều )(?<!Chiều )(Rộng|rộng)(?= (?:khoảng )?\d+(?:[.,]\d+)?(?: cm| mm|, cao|, sâu| ×|<!--))/g,(_,w)=>w==='Rộng'?'Dài':'dài')
+          .replace(/(?<!ngồi )(?<!lòng )(?<!phòng )(Sâu|sâu)(?= (?:khoảng )?\d+(?:[.,]\d+)?(?: cm| mm|, cao| ×|<!--))/g,(_,w)=>w==='Sâu'?'Rộng':'rộng')
+          .replace(/>Rộng(<\/th><th[^>]*>)Sâu</g,'>Dài$1Rộng<')
+          .replace(/(\\?")Rộng(\\?")(?=.{1,100}?\\?"Sâu)/g,'$1Dài$2').replace(/(\\?")Sâu(\\?")/g,'$1Rộng$2')
+          .replace(/Rộng đến /g,'Dài đến ').replaceAll('Mọi bề rộng','Mọi chiều dài').replaceAll('Bề rộng chỗ kê tối đa','Chiều dài tối đa của sofa')
+          .replace(/Chưa có số đo ([^.<"\\]{1,42})/g,m=>m.replace(/rộng/g,'dài').replace(/sâu/g,'rộng'))
+          }
+          function flight(raw){
+          let out='',pos=0,b=Buffer.from(raw),re=/(?:^|\n)([a-f0-9]+):T([0-9a-f]+),/g,s=b.toString('latin1'),m
+          while((m=re.exec(s))){
+          let end=re.lastIndex+parseInt(m[2],16)
+          assert(end<=b.length)
+          let val=edit(b.subarray(re.lastIndex,end).toString())
+          out+=edit(b.subarray(pos,m.index).toString())+m[0].replace(/T[\da-f]+,/,'T'+Buffer.byteLength(val).toString(16)+',')+val
+          pos=end;re.lastIndex=end
+          }
+          return out+edit(b.subarray(pos).toString())
+          }
+          function html(s){
+          let re=/<script>self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)<\/script>/g
+          let raw=[...s.matchAll(re)].map(x=>JSON.parse(x[1])).join('')
+          if(!raw||edit(s)===s)return s
+          let f=flight(raw),first=true
+          return edit(s).replace(re,()=>{if(!first)return '';first=false;return '<script>self.__next_f.push([1,'+JSON.stringify(f).replaceAll('<','\\u003c')+'])</script>'})
+          }
+          function js(s){
+          return s.replaceAll('S\\xe2u ${f?', 'Rộng ${f?').replaceAll('${g} rộng ${d} cm, s\\xe2u ${e}', '${g} dài ${d} cm, rộng ${e}').replaceAll('j=e("co"),k=e("ban")','j=e("co").replace(/(^|-)rong-/,"$1dai-").replace(/-sau-(?=\\d)/,"-rong-"),k=e("ban")').replace(/\?"Dài":"Rộng"/g,'?"Dài":"Dài"').replace(/\?"rộng":"sâu"/g,'?"rộng":"rộng"')
+          .replaceAll('["rộng",X.widthMm],["sâu",X.depthMm]','["dài",X.widthMm],["rộng",X.depthMm]')
+          .replaceAll('Rộng ${a} mm','Dài ${a} mm').replaceAll('S\\xe2u ${e?', 'Rộng ${e?').replaceAll('s\\xe2u ${f?', 'rộng ${f?')
+          .replaceAll('/rộng\\s+', '/(?:dài|rộng)\\s+')
+          .replace(/(\w+\.get\("co"\))/g,m=>'('+m+'?.replace(/(^|-)rong-/,"$1dai-"))')
+          }
+          let n=0
+          for(const file of files){
+          let s=fs.readFileSync(file,'utf8'),t=file.endsWith('.html')?html(s):file.endsWith('.txt')?flight(s):edit(s)
+          if(file.endsWith('.js')) t=js(t)
+          if(s===t)continue
+          if(file.endsWith('.json'))JSON.parse(t)
+          if(file.endsWith('.js')){new (require('vm').Script)(t);console.log('CHUNK',file)}
+          fs.writeFileSync(file,t);n++
+          }
+          console.log("FILES",n)
+          const after=JSON.parse(fs.readFileSync('data/catalog.json')).filter(c=>/^S[FG]-/.test(c.id))
+          assert.equal(after.length,168)
+          const prices=c=>c.flatMap(x=>x.variants.map(y=>[y.sku,y.priceVnd,y.image]))
+          assert.deepStrictEqual(prices(after),prices(cat))
+          for(const c of after){let s=fs.readFileSync(c.href.slice(1)+'.html','utf8');assert(!s.includes('Rộng × Sâu'));if(s.includes('– rộng '))console.log('CHECK',c.id,s.match(/.{0,24}– rộng .{0,28}/)?.[0])}
+          fs.writeFileSync('../pages.json',JSON.stringify(cat.map(c=>[c.href,c.variants[0].sku,c.variants.at(-1).sku])))
+          })()
+          JS
+          node patch.cjs
+          cat > verify.cjs <<'JS'
+          const {chromium}=require('playwright-core'),fs=require('fs'),http=require('http'),path=require('path')
+          const server=http.createServer((req,res)=>{
+            const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
+            let f=path.resolve('site','.'+pathname)
+            if(!f.startsWith(path.resolve('site')+'/'))return res.writeHead(404).end()
+            if(fs.existsSync(f+'.html'))f+='.html'
+            if(!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end()
+            const ext=path.extname(f).slice(1)
+            res.setHeader('Content-Type',({html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',json:'application/json',avif:'image/avif',webp:'image/webp',jpg:'image/jpeg',txt:'text/plain'})[ext]||'application/octet-stream')
+            fs.createReadStream(f).pipe(res)
+          }).listen(6710,'127.0.0.1')
+          async function main(){
+            let browser=await chromium.launch({channel:'chrome',headless:true})
+            let errs=[];const todo=require('./pages.json'),bad=[],ok=[]
+            async function test(){
+             const page=await browser.newPage()
+             page.on('pageerror',e=>errs.push([page.url(),e.message.slice(0,75)]));await page.route('**/*',route=>{let r=route.request();if(!r.url().startsWith('http://127.0.0.1:6710/')||['font','media'].includes(r.resourceType()))return route.abort();return route.continue()})
+             while(todo.length){
+              if(bad.length>7)break;const [p,a,b]=todo.pop()
+              for(let w of [390,1440]){
+               let sku=w===390?a:b
+               try{
+                await page.setViewportSize({width:w,height:900})
+                await page.goto('http://127.0.0.1:6710'+p+(w===390?'':'?sku='+encodeURIComponent(b)),{waitUntil:'domcontentloaded',timeout:15000})
+                await page.waitForFunction(k=>document.querySelector('[data-testid="variant-panel"][data-interactive="true"]')?.dataset.sku===k,sku,{timeout:5500})
+                await page.waitForFunction(()=>document.querySelector('[data-testid="main-image"] img')?.naturalWidth>0,null,{timeout:4000})
+                const info=await page.evaluate(()=>[document.querySelector('[data-testid="main-image"] img').currentSrc.split('/').pop(),document.querySelector('[data-testid="variant-dims-cm"]')?.innerText,document.querySelector('[data-testid="color-note"]')?.innerText||'',document.querySelector('[data-testid="dim-note"]')?.innerText||''])
+                ok.push([sku,w,...info])
+               }catch(e){bad.push([sku,w,e.message.slice(0,95)])}
+              }
+             }
+            }
+            await Promise.all(Array.from({length:6},test))
+            console.log('BROWSER',ok.length,bad.length)
+            for(let [k,v] of Object.entries({ok,bad})){let s=JSON.stringify(v);for(let i=0;i<s.length;i+=5000)console.log('REPORT_'+k+' '+s.slice(i,i+5000))}
+            console.log('ERRLIST',JSON.stringify(errs.map(x=>x[0].slice(-20))));console.log('ERRORS',errs.length,JSON.stringify(errs.slice(0,7)));console.log('OLD',ok.filter(r=>/Rộng × Sâu|Kích thước: Rộng/.test(r[3])).length);await browser.close();server.close();if(bad.length||ok.length!==336||errs.length)process.exit(1)
+          }
+          main().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node verify.cjs
+          cd site
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git commit -qm "V2.66 - Đổi nhãn số đo sang Dài × Rộng × Cao"
+          git push origin HEAD:refs/heads/codex/v266-dai-rong-cao-preview
