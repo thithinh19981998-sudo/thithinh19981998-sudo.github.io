@@ -1,0 +1,101 @@
+name: v267-variant-links
+on:
+  push:
+    branches: [codex/build-v267-variant-links]
+    paths: [.github/workflows/v267-variant-links.yml]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a6d67716825b4eb82716c22871a2c72ba277abdd
+          path: site
+      - run: |
+          node <<'END'
+          const fs=require("fs"),vm=require('vm'),dir='site/_next/static/chunks/'
+          let n=0
+          for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))){
+          let j=fs.readFileSync(dir+f,'utf8')
+          if(!j.includes('e("co").replace')&&!j.includes('b.size&&c.set("co"'))continue
+          let v=j.replace('return o||p||q||r||s?i(', 'if(!j&&o&&p){let t=a.variants.filter(v=>!v.size&&v.fabric===o&&v.color===p&&(v.version?d(v.version):"")===k&&(v.cornerSide??"")===n);if(t.length===1)return t[0]}return o||p||q||r||s?i(').replace('c.set("huong",b.cornerSide),c.toString()', 'c.set("huong",b.cornerSide),!b.size&&/^S[FG]-/.test(b.sku)&&c.set("sku",b.sku),c.toString()')
+          if(!v.includes('if(!j&&o&&p)')||!v.includes('c.set("sku",b.sku)'))throw Error(f)
+          new vm.Script(v)
+          fs.writeFileSync(dir+f,v);n++
+          }
+          console.log("CHUNKS",n)
+          if(!n)throw Error()
+          END
+          npm install --ignore-scripts --no-save playwright-core@1.56.1
+          cat > run.cjs <<'JS'
+          const {chromium}=require('playwright-core'),fs=require('fs'),http=require('http'),path=require('path')
+          const server=http.createServer((req,res)=>{
+            const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
+            let f=path.resolve('site','.'+pathname)
+            if(!f.startsWith(path.resolve('site')+'/'))return res.writeHead(404).end()
+            if(fs.existsSync(f+'.html'))f+='.html'
+            if(!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end()
+            const ext=path.extname(f).slice(1)
+            res.setHeader('Content-Type',({html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',json:'application/json',avif:'image/avif',webp:'image/webp',jpg:'image/jpeg',txt:'text/plain'})[ext]||'application/octet-stream')
+            fs.createReadStream(f).pipe(res)
+          }).listen(6710,'127.0.0.1')
+          async function main(){
+            let browser=await chromium.launch({channel:'chrome',headless:true})
+            const cat=require('./site/data/catalog.json').filter(p=>/^S[FG]-/.test(p.id)),todo=[],errs=[],bad=[],ok=[]
+          const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+          function product(c){
+           const s=fs.readFileSync('site'+c.href+'.txt','utf8')
+           const at=s.indexOf('"product":{"id":"'+c.id+'"')
+           if(at<0)throw Error(c.id)
+           let n=0,z=false
+           for(let i=at+10;i<s.length;i++){let ch=s[i];if(z&&ch==='\\'){i++;continue}if(ch==='"')z=!z;else if(!z){if(ch==='{')n++;if(ch==='}'&&--n===0)return {...JSON.parse(s.slice(at+10,i+1)),href:c.href}}}
+           throw Error(c.id)
+          }
+          for(const p of cat.map(product))for(const v of p.variants)if(["SF-00007","SF-00012-VAI-LANH","SF-00012-VAI-LANH-V2","SF-00069-DEN","SF-00114-TRANG-V3","SF-00128-VAI-CHENILLE","SF-00128-VAI-CHENILLE-V2"].includes(v.sku)){
+          let sp=new URLSearchParams({vai:slug(v.fabric),mau:slug(v.color)})
+          if(v.version)sp.set('ban',slug(v.version));if(v.cornerSide)sp.set('huong',v.cornerSide)
+          todo.push([p.href+'?'+sp,v.sku,v.sku])
+          }
+            async function test(){
+             const page=await browser.newPage()
+             page.on('pageerror',e=>errs.push([page.url(),e.message.slice(0,75)]));await page.route('**/*',route=>{let r=route.request();if(!r.url().startsWith('http://127.0.0.1:6710/')||['font','media'].includes(r.resourceType()))return route.abort();return route.continue()})
+             while(todo.length){
+              if(bad.length>7)break;const [p,a,b]=todo.pop()
+              for(let w of [390,1440]){
+               let sku=w===390?a:b
+               try{
+                await page.setViewportSize({width:w,height:900})
+                await page.goto('http://127.0.0.1:6710'+p+(w===390?'':'&sku='+encodeURIComponent(b)),{waitUntil:'domcontentloaded',timeout:15000})
+                await page.waitForFunction(k=>document.querySelector('[data-testid="variant-panel"][data-interactive="true"]')?.dataset.sku===k,sku,{timeout:5500})
+                await page.waitForFunction(()=>document.querySelector('[data-testid="main-image"] img')?.naturalWidth>0,null,{timeout:4000})
+                const info=await page.evaluate(()=>[document.querySelector('[data-testid="main-image"] img').currentSrc.split('/').pop(),document.querySelector('[data-testid="variant-dims-cm"]')?.innerText,document.querySelector('[data-testid="color-note"]')?.innerText||'',document.querySelector('[data-testid="dim-note"]')?.innerText||''])
+                ok.push([sku,w,...info])
+               }catch(e){bad.push([sku,w,e.message.slice(0,95)])}
+              }
+             }
+            }
+            await Promise.all(Array.from({length:6},test))
+            console.log('BROWSER',ok.length,bad.length)
+            for(let [k,v] of Object.entries({ok,bad})){let s=JSON.stringify(v);for(let i=0;i<s.length;i+=5000)console.log('REPORT_'+k+' '+s.slice(i,i+5000))}
+            const page=await browser.newPage()
+          await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:6710/')?r.continue():r.abort())
+          for(const [id,co,sku] of [['SF-00172','1-cho-rong-120-cm-sau-100-cm','SF-00172-100-NHUNG'],['SF-00172','1-cho-dai-120-cm-rong-75-cm','SF-00172-75-NHUNG'],['SF-00171','2-cho-rong-180-cm','SF-00171-180-VAI-CHENILLE']]){
+          let p=require('./site/data/catalog.json').find(x=>x.id==id)
+          await page.goto('http://127.0.0.1:6710'+p.href+'?co='+co,{waitUntil:'domcontentloaded'})
+          await page.waitForSelector('[data-testid="variant-panel"][data-interactive="true"]')
+          await page.waitForTimeout(550)
+          console.log('DIRECT',co,await page.locator('[data-testid="variant-sku"]').innerText(),await page.locator('[data-testid="variant-dims-cm"]').innerText())
+          }
+          console.log('ERRLIST',JSON.stringify(errs.map(x=>x[0].slice(-20))));console.log('ERRORS',errs.length,JSON.stringify(errs.slice(0,7)));console.log('OLD',ok.filter(r=>/Rộng × Sâu|Kích thước: Rộng/.test(r[3])).length);await browser.close();server.close();if(bad.length||ok.length!==14||errs.length)process.exit(1)
+          }
+          main().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node run.cjs
+          cd site
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git commit -qm "V2.67 - Giữ đúng SKU sofa khi mở liên kết tùy chọn"
+          git push origin HEAD:refs/heads/codex/v267-variant-links-preview
