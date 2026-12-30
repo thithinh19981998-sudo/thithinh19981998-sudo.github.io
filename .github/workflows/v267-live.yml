@@ -1,0 +1,39 @@
+name: v267-live
+on:
+  push:
+    branches: [codex/build-v267-variant-links]
+    paths: [.github/workflows/v267-live.yml]
+permissions: {}
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          npm install --ignore-scripts --no-save playwright-core@1.56.1
+          cat > check.cjs <<'JS'
+          const {chromium}=require('playwright-core')
+          const base='https://thithinh19981998-sudo.github.io'
+          async function main(){
+            for(let i=0;i<18;i++){
+              let r=await fetch(base+'/_next/static/chunks/2slkp4utnxnr7.js?v=34593298-'+i)
+              if((await r.text()).includes('if(!j&&o&&p)'))break
+              await new Promise(r=>setTimeout(r,12000))
+            }
+            let browser=await chromium.launch({channel:'chrome',headless:true})
+            let page=await browser.newPage({viewport:{width:390,height:844}})
+            await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
+            let cat=await (await fetch(base+'/data/catalog.json')).json()
+            let slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+            const tests=[["/sofa/sofa-oria-khung-ong-kim-loai-sf-00069","SF-00069-DEN","Hỏi tư vấn về chất liệu","Đen",""],["/sofa/sofa-verona-chu-l-thap-be-go-sf-00007","SF-00007","Vải lanh","Màu theo ảnh mẫu",""],["/sofa/sofa-modena-vang-tay-rong-chenille-sf-00012","SF-00012-VAI-LANH","Vải lanh","Màu theo ảnh mẫu","Bản cao cấp, một màu"],["/sofa/sofa-modena-vang-tay-rong-chenille-sf-00012","SF-00012-VAI-LANH-V2","Vải lanh","Màu theo ảnh mẫu","Bản cao cấp, phối màu"],["/sofa/sofa-grigia-goc-chu-l-chenille-xam-sf-00128","SF-00128-VAI-CHENILLE","Vải chenille","Màu theo ảnh mẫu","Phiên bản 1 · Đệm mút"],["/sofa/sofa-grigia-goc-chu-l-chenille-xam-sf-00128","SF-00128-VAI-CHENILLE-V2","Vải chenille","Màu theo ảnh mẫu","Phiên bản 2 · Đệm latex, vải chống mèo cào"],["/sofa/sofa-costa-module-chan-soc-doc-chu-u-sf-00114","SF-00114-TRANG-V3","Hỏi tư vấn về chất liệu","Trắng","Phiên bản 1"]]
+            for(const [href,sku,fab,col,version] of tests){
+               let q=new URLSearchParams({vai:slug(fab),mau:slug(col)})
+               if(version)q.set("ban",slug(version))
+               await page.goto(base+href+"?"+q,{waitUntil:"domcontentloaded"})
+               await page.waitForFunction(k=>document.querySelector('[data-testid="variant-panel"][data-interactive="true"]')?.dataset.sku===k,sku,{timeout:10000})
+               console.log('LIVE',sku)
+            }
+            await browser.close()
+          }
+          main().catch(e=>{console.log(e);process.exit(1)})
+          JS
+          node check.cjs
