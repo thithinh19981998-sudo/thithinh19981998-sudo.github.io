@@ -2,7 +2,7 @@
 e:"/_next/static/chunks/12zzghlqdi8c5.js"
 f:"/_next/static/chunks/15d1h9k87tsay.js"
 10:I[68027,["$e","$f"],"default",1]
-:HL["/_next/static/chunks/27fjpg0z45r6-.css","style"]
+:HL["/_next/static/chunks/0_7rq0d36i_fi.css","style"]
 :HL["/_next/static/media/inter_latin_wght_normal.p.3j9r7t8rucaq3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/inter_vietnamese_wght_normal.p.18r4kmvwtpqhx.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/playfair_display_latin_wght_normal.p.0rfpzzio51hy0.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -56,7 +56,7 @@ b:[["children",{"s":"__PAGE__","h":512,"d":{"r":"$Lc","p":false,"v":null}}]]
 9:[["children",{"s":{"n":"nhom","t":"d","k":"ban-an","s":[]},"h":131584,"d":{"r":"$La","p":false,"v":"$6"},"c":"$Qb"}]]
 7:[["children",{"s":"danh-muc","h":262656,"d":{"r":"$L8","p":false,"v":"$6"},"c":"$Q9"}]]
 4:[["children",{"s":"noi-that","h":262656,"d":{"r":"$L5","p":false,"v":"$6"},"c":"$Q7"}]]
-0:{"P":null,"c":["","noi-that","danh-muc","ban-an"],"q":"","i":false,"t":{"t":{"s":"","h":262672,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/27fjpg0z45r6-.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/12zzghlqdi8c5.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/15d1h9k87tsay.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"vi","className":"_9aiP5W_variable UUbMYG_variable WlwspG_variable de9gjW_variable talMwq_variable G4ZN_W_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}]}],"$L3"]}]]}],"p":false,"v":null},"c":"$Q4"},"h":{"r":"$Ld","p":false,"v":null}},"m":"$undefined","G":["$10",["$L11"]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"eqY0Q-ii9F-sfuvHsdKnv"}
+0:{"P":null,"c":["","noi-that","danh-muc","ban-an"],"q":"","i":false,"t":{"t":{"s":"","h":262672,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0_7rq0d36i_fi.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/12zzghlqdi8c5.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/15d1h9k87tsay.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"vi","className":"_9aiP5W_variable UUbMYG_variable WlwspG_variable de9gjW_variable talMwq_variable G4ZN_W_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}]}],"$L3"]}]]}],"p":false,"v":null},"c":"$Q4"},"h":{"r":"$Ld","p":false,"v":null}},"m":"$undefined","G":["$10",["$L11"]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"izgdE5QkE5hfwEmRMUQwh"}
 12:I[31160,["$e","$f"],"MenuProvider"]
 13:"/_next/static/chunks/3-70wxmo2hgnx.js"
 14:I[22016,["$e","$f","$13"],""]
@@ -79,7 +79,7 @@ b:[["children",{"s":"__PAGE__","h":512,"d":{"r":"$Lc","p":false,"v":null}}]]
 a:["$","$1","c",{"children":[null,["$","$L27",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L28",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}]
 c:["$","$1","c",{"children":["$L29",[["$","script","script-0",{"src":"/_next/static/chunks/3-70wxmo2hgnx.js","async":true,"nonce":"$undefined"}]],["$","$L2a",null,{"children":["$","$2b",null,{"name":"Next.MetadataOutlet","children":"$@2c"}]}]]}]
 d:["$","$1","h",{"children":[null,["$","$L2e",null,{"children":"$L2f"}],["$","$L31",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$2b",null,{"name":"Next.Metadata","children":"$L32"}]}],null]}],null]}]
-11:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/27fjpg0z45r6-.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+11:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0_7rq0d36i_fi.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
 3c:I[5036,["$e","$f"],"Drawer"]
 42:I[60639,["$e","$f"],"BatHieuUng"]
 6:C
