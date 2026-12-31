@@ -45,12 +45,12 @@ addEventListener("popstate",end);
 prepare();
 document.addEventListener("DOMContentLoaded",function(){if(!document.querySelector(".lu-intro"))end();else begin()},{once:true})
 })()5:X
-0:{"t":{"t":{"s":"","h":262160,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/26q28b00u64fi.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/12zzghlqdi8c5.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/15d1h9k87tsay.js","async":true}]],["$","html",null,{"lang":"vi","className":"_9aiP5W_variable UUbMYG_variable WlwspG_variable de9gjW_variable talMwq_variable G4ZN_W_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}]}],"$L3"]}]]}],"p":"$@4","v":null,"s":"$5"}}},"u":"$@6","b":"PUgO9R5cMlE3NpzyeM5j4"}
+0:{"t":{"t":{"s":"","h":262160,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/26q28b00u64fi.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/12zzghlqdi8c5.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/2u72l1f-wjhcl.js","async":true}]],["$","html",null,{"lang":"vi","className":"_9aiP5W_variable UUbMYG_variable WlwspG_variable de9gjW_variable talMwq_variable G4ZN_W_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}]}],"$L3"]}]]}],"p":"$@4","v":null,"s":"$5"}}},"u":"$@6","b":"MzImc0UKL71LALN1vwVBC"}
 7:"/_next/static/chunks/12zzghlqdi8c5.js"
-8:"/_next/static/chunks/15d1h9k87tsay.js"
+8:"/_next/static/chunks/2u72l1f-wjhcl.js"
 9:I[31160,["$7","$8"],"MenuProvider"]
-a:"/_next/static/chunks/235hplh7b0t7n.js"
-b:"/_next/static/chunks/3eob_x5-nu15h.js"
+a:"/_next/static/chunks/29bhrpvg35z2w.js"
+b:"/_next/static/chunks/1qzn406254z12.js"
 c:I[22016,["$7","$8","$a","$b"],""]
 d:I[19175,["$7","$8"],"HeaderShell"]
 e:I[5036,["$7","$8"],"Burger"]
